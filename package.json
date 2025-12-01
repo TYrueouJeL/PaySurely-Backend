@@ -1,0 +1,31 @@
+{
+  "name": "custom-node-api",
+  "version": "1.0.0",
+  "description": "Lightweight Node.js API without frameworks, featuring JWT auth, Swagger docs, and strict validation.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "db:init": "node scripts/init-db.js"
+  },
+  "keywords": [
+    "node",
+    "http",
+    "jwt",
+    "swagger",
+    "mysql"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "dotenv": "^16.4.5",
+    "jsonwebtoken": "^9.0.2",
+    "mysql2": "^3.11.3",
+    "swagger-ui-dist": "^5.17.14",
+    "uuid": "^11.0.3"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.7"
+  }
+}
