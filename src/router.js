@@ -41,12 +41,10 @@ function matchRoute(method, pathname) {
 
   for (const route of routes) {
     if (route.method !== method) {
-      // eslint-disable-next-line no-continue
       continue;
     }
 
     if (route.pathSegments.length !== targetSegments.length) {
-      // eslint-disable-next-line no-continue
       continue;
     }
 
@@ -60,7 +58,7 @@ function matchRoute(method, pathname) {
       if (routeSegment.startsWith(':')) {
         const paramName = routeSegment.slice(1);
         params[paramName] = targetSegment;
-        continue; // eslint-disable-line no-continue
+        continue;
       }
 
       if (routeSegment !== targetSegment) {

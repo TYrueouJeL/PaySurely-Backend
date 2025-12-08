@@ -22,10 +22,8 @@ const cors = createCors({
 });
 
 const server = http.createServer(async (req, res) => {
-    // Appliquer le middleware CORS et attendre qu'il appelle next()
     await new Promise((resolve) => {
         cors(req, res, resolve);
-        // si le middleware a déjà terminé la réponse (prévol OPTIONS), on resolve immédiatement
         if (res.writableEnded || res.finished) resolve();
     });
 
