@@ -1,5 +1,5 @@
 {
-  "name": "custom-node-api",
+  "name": "PaySurely-API",
   "version": "1.0.0",
   "description": "Lightweight Node.js API without frameworks, featuring JWT auth, Swagger docs, and strict validation.",
   "main": "src/server.js",

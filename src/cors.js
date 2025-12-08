@@ -20,7 +20,6 @@ module.exports = function createCors(options = {}) {
         res.setHeader('Access-Control-Allow-Headers', allowedHeaders);
         if (allowCredentials) res.setHeader('Access-Control-Allow-Credentials', 'true');
 
-        // Prévol CORS
         if (req.method === 'OPTIONS') {
             res.writeHead(204);
             res.end();

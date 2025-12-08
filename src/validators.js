@@ -5,66 +5,73 @@ const DATE_MMYY_REGEX = /^(0[1-9]|1[0-2])\/(\d{2})$/;
 const PASSWORD_REGEX = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[!@#$%^&*]).{8,}$/;
 
 function validateSchema(payload, schema) {
-  const errors = [];
+    const errors = [];
 
-  Object.entries(schema).forEach(([field, rules]) => {
-    const value = payload[field];
+    Object.entries(schema).forEach(([field, rules]) => {
+        const value = payload[field];
 
-    if (rules.required && (value === undefined || value === null || value === '')) {
-      errors.push({ field, message: 'Field is required' });
-      return;
-    }
+        if (rules.required && (value === undefined || value === null || value === '')) {
+            errors.push({ field, message: 'Field is required' });
+            return;
+        }
 
-    if (value === undefined || value === null) {
-      return;
-    }
+        if (value === undefined || value === null) {
+            return;
+        }
 
-    if (rules.type === 'string' && typeof value !== 'string') {
-      errors.push({ field, message: 'Must be a string' });
-      return;
-    }
+        if (rules.type === 'string' && typeof value !== 'string') {
+            errors.push({ field, message: 'Must be a string' });
+            return;
+        }
 
-    if (rules.type === 'number') {
-      if (typeof value !== 'number' || Number.isNaN(value)) {
-        errors.push({ field, message: 'Must be a number' });
-        return;
-      }
-      if (rules.min !== undefined && value < rules.min) {
-        errors.push({ field, message: `Must be >= ${rules.min}` });
-      }
-      if (rules.max !== undefined && value > rules.max) {
-        errors.push({ field, message: `Must be <= ${rules.max}` });
-      }
-      return;
-    }
+        if (rules.type === 'number') {
+            if (typeof value !== 'number' || Number.isNaN(value)) {
+                errors.push({ field, message: 'Must be a number' });
+                return;
+            }
+            if (rules.min !== undefined && value < rules.min) {
+                errors.push({ field, message: `Must be >= ${rules.min}` });
+            }
+            if (rules.max !== undefined && value > rules.max) {
+                errors.push({ field, message: `Must be <= ${rules.max}` });
+            }
+            // appeler la validation personnalisée pour les nombres également
+            if (typeof rules.validate === 'function') {
+                const result = rules.validate(value, payload);
+                if (result !== true) {
+                    errors.push({ field, message: result || 'Invalid value' });
+                }
+            }
+            return;
+        }
 
-    if (rules.type === 'boolean' && typeof value !== 'boolean') {
-      errors.push({ field, message: 'Must be a boolean' });
-      return;
-    }
+        if (rules.type === 'boolean' && typeof value !== 'boolean') {
+            errors.push({ field, message: 'Must be a boolean' });
+            return;
+        }
 
-    if (rules.regex && !rules.regex.test(value)) {
-      errors.push({ field, message: 'Invalid format' });
-      return;
-    }
+        if (rules.regex && !rules.regex.test(value)) {
+            errors.push({ field, message: 'Invalid format' });
+            return;
+        }
 
-    if (rules.minLength && value.length < rules.minLength) {
-      errors.push({ field, message: `Must be at least ${rules.minLength} characters` });
-    }
+        if (rules.minLength && value.length < rules.minLength) {
+            errors.push({ field, message: `Must be at least ${rules.minLength} characters` });
+        }
 
-    if (rules.maxLength && value.length > rules.maxLength) {
-      errors.push({ field, message: `Must be at most ${rules.maxLength} characters` });
-    }
+        if (rules.maxLength && value.length > rules.maxLength) {
+            errors.push({ field, message: `Must be at most ${rules.maxLength} characters` });
+        }
 
-    if (typeof rules.validate === 'function') {
-      const result = rules.validate(value, payload);
-      if (result !== true) {
-        errors.push({ field, message: result || 'Invalid value' });
-      }
-    }
-  });
+        if (typeof rules.validate === 'function') {
+            const result = rules.validate(value, payload);
+            if (result !== true) {
+                errors.push({ field, message: result || 'Invalid value' });
+            }
+        }
+    });
 
-  return errors;
+    return errors;
 }
 
 const schemas = {
@@ -103,12 +110,30 @@ const schemas = {
   transaction: {
     amount: { required: true, type: 'number', min: 0.01 },
     isRefunded: { required: false, type: 'boolean' },
+    refundAmount: {
+        required: false,
+        type: 'number',
+        min: 0,
+        validate: (value, payload) =>
+            payload.amount === undefined || value <= payload.amount
+                ? true
+                : 'Must be <= amount',
+    },
     message: { required: false, type: 'string', maxLength: 5000 },
     cardId: { required: true, type: 'string', regex: UUID_REGEX },
   },
   transactionUpdate: {
     amount: { required: false, type: 'number', min: 0.01 },
     isRefunded: { required: false, type: 'boolean' },
+    refundAmount: {
+        required: false,
+        type: 'number',
+        min: 0,
+        validate: (value, payload) =>
+            payload.amount === undefined || value <= payload.amount
+                ? true
+                : 'Must be <= amount',
+    },
     message: { required: false, type: 'string', maxLength: 5000 },
     cardId: { required: false, type: 'string', regex: UUID_REGEX },
   },

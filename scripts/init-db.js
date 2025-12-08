@@ -50,6 +50,7 @@ async function initDatabase() {
         amount DECIMAL(10, 2) NOT NULL,
         transactionDate TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         isRefunded BOOLEAN DEFAULT FALSE,
+        refundAmount DECIMAL(10, 2) DEFAULT 0,
         message LONGTEXT,
         userId VARCHAR(36),
         FOREIGN KEY (userId) REFERENCES users(uuid) ON DELETE CASCADE,
@@ -63,14 +64,13 @@ async function initDatabase() {
     if (rows[0].count === 0) {
       const rawUsers = [
         { uuid: uuidv4(), username: 'Alice', email: 'alice@example.com', password: 'AlicePass1!' },
-        { uuid: uuidv4(), username: 'Bob', email: 'bob@example.com', password: 'BobPass1!' },
+        { uuid: uuidv4(), username: 'Bob', email: 'bob@example.com', password: 'BobPass1!', role: 'admin' },
         { uuid: uuidv4(), username: 'Charlie', email: 'charlie@example.com', password: 'CharliePass1!' },
       ];
 
       const saltRounds = Number(process.env.PASSWORD_SALT_ROUNDS || 10);
       await Promise.all(
         rawUsers.map(async (user) => {
-          // eslint-disable-next-line no-param-reassign
           user.password = await bcrypt.hash(user.password, saltRounds);
         })
       );
@@ -134,6 +134,7 @@ async function initDatabase() {
           amount: 49.99,
           transactionDate: '2025-01-15 10:00:00',
           isRefunded: 0,
+          refundAmount: 0,
           message: 'Achat A',
           userId: rawUsers[0].uuid,
           cardId: rawCards[0].uuid,
@@ -143,6 +144,7 @@ async function initDatabase() {
           amount: 19.95,
           transactionDate: '2025-02-20 14:30:00',
           isRefunded: 1,
+          refundAmount: 9.95,
           message: 'Remboursé',
           userId: rawUsers[1].uuid,
           cardId: rawCards[1].uuid,
@@ -152,6 +154,7 @@ async function initDatabase() {
           amount: 120.0,
           transactionDate: '2025-03-05 08:15:00',
           isRefunded: 0,
+          refundAmount: 0,
           message: 'Abonnement',
           userId: rawUsers[2].uuid,
           cardId: rawCards[2].uuid,
