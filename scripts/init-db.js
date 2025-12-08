@@ -1,4 +1,3 @@
-// javascript
 const mysql = require('mysql2/promise');
 const { v4: uuidv4 } = require('uuid');
 const bcrypt = require('bcrypt');
@@ -76,13 +75,12 @@ async function initDatabase() {
                 })
             );
 
-            // inclure la colonne role dans les valeurs insérées
-            const usersValues = rawUsers.map((u) => [u.uuid, u.username, u.email, u.password, u.role || 'user']);
-            const placeholders = usersValues.map(() => '(?, ?, ?, ?, ?)').join(', ');
+            const usersValues = rawUsers.map((u) => [u.uuid, u.username, u.email, u.password]);
+            const placeholders = usersValues.map(() => '(?, ?, ?, ?)').join(', ');
             const values = usersValues.flat();
 
             await connection.query(
-                `INSERT INTO users (uuid, username, email, password, role) VALUES ${placeholders};`,
+                `INSERT INTO users (uuid, username, email, password) VALUES ${placeholders};`,
                 values
             );
             console.log('🌱 Données de test insérées avec mots de passe hachés !');
@@ -163,21 +161,19 @@ async function initDatabase() {
                 },
             ];
 
-            // inclure refundAmount dans les valeurs et placeholders
             const txValues = rawTransactions.map((tx) => [
                 tx.uuid,
                 tx.amount,
                 tx.transactionDate,
                 tx.isRefunded,
-                tx.refundAmount,
                 tx.message,
                 tx.userId,
                 tx.cardId,
             ]);
-            const txPlaceholders = txValues.map(() => '(?, ?, ?, ?, ?, ?, ?, ?)').join(', ');
+            const txPlaceholders = txValues.map(() => '(?, ?, ?, ?, ?, ?, ?)').join(', ');
 
             await connection.query(
-                `INSERT INTO transaction (uuid, amount, transactionDate, isRefunded, refundAmount, message, userId, cardId) VALUES ${txPlaceholders};`,
+                `INSERT INTO transaction (uuid, amount, transactionDate, isRefunded, message, userId, cardId) VALUES ${txPlaceholders};`,
                 txValues.flat()
             );
             console.log('🌱 Transactions insérées !');
